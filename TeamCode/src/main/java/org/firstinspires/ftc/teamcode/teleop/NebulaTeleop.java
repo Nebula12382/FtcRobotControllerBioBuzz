@@ -79,7 +79,6 @@ public class NebulaTeleop extends LinearOpMode{
             //calls the Mecanum Drive method every time it looks, left stick click is slow mode
             driveTrain.MecanumDriveVoltage(drive, strafe, rotation, gamepad1.left_stick_button ? 0.15 : 1, volt);
             //updates telemetry lines
-//            intake.update_telemetry(telemetry);
             outTake.update_telemetry(telemetry);
             driveTrain.Telemetry(telemetry);
             telemetry.addData("Battery (V)", volt);
