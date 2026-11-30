@@ -10,7 +10,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class Outtake {
     //We need two motors for outtake
-    private DcMotorEx flywheelPollen,flywheelNectar;
+    private DcMotorEx flywheelPollen,flywheelPollen2;
     private CRServo pollenServo;
 
     //encoder ticks per second at full speed for a 6000 RPM motor (goBILDA Yellow Jacket / REV HD Hex)
@@ -40,14 +40,17 @@ public class Outtake {
     public void HardwareMapSubsystem(HardwareMap hardwareMap){
         //flywheelNectar = hardwareMap.get(DcMotorEx.class,"flywheelNectar");
         flywheelPollen = hardwareMap.get(DcMotorEx.class,"flywheelPollen");
+        flywheelPollen2 = hardwareMap.get(DcMotorEx.class,"flywheelPollen2");
         pollenServo = hardwareMap.get(CRServo.class,"pollenServo");
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         //flywheelNectar.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         //we do our own speed control, encoder still works
         flywheelPollen.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        flywheelPollen2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         //coasts instead of braking
         flywheelPollen.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        flywheelPollen2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
     }
 
     public void startLimeLight(){
@@ -62,6 +65,7 @@ public class Outtake {
         power = (kV * target()) * (NOMINAL_VOLTAGE / volt) + kP * error;
         power = Math.max(0, Math.min(power, 1));
         flywheelPollen.setPower(power);
+        flywheelPollen2.setPower(-power);
         //flywheelNectar.setPower(power);
     }
 
@@ -69,6 +73,7 @@ public class Outtake {
         //flywheelNectar.setPower(0);
         power = 0;
         flywheelPollen.setPower(0);
+        flywheelPollen2.setPower(0);
     }
 
     //true when flywheel is up to speed
@@ -78,8 +83,10 @@ public class Outtake {
 
     public void update_telemetry(Telemetry telemetry){
         telemetry.addData("Outtake target (ticks/s)", target());
+        telemetry.addData("Outtake Pollen2 (ticks/s)", flywheelPollen2.getVelocity());
         //telemetry.addData("Outtake Nectar (ticks/s)", flywheelNectar.getVelocity());
         telemetry.addData("Outtake Pollen (ticks/s)", flywheelPollen.getVelocity());
+
         telemetry.addData("Outtake power", power);
         telemetry.addData("Outtake ready", isReady());
     }
