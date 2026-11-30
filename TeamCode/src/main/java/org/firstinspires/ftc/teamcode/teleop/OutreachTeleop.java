@@ -24,6 +24,7 @@ public class OutreachTeleop extends LinearOpMode{
     private boolean lastA = false;
     private boolean running = false;
     private double volt = 12.0;
+
     @Override
     public void runOpMode() throws InterruptedException {
         driveTrain.HardwareMapSubsystem(hardwareMap);
@@ -65,7 +66,14 @@ public class OutreachTeleop extends LinearOpMode{
             }
 
             lastA = gamepad1.a;
+            if (gamepad1.dpadUpWasPressed()) {
+                Outtake.TARGET_VELOCITY = Math.min(Outtake.TARGET_VELOCITY + 100, Outtake.MAX_VELOCITY);
+            }
+            if (gamepad1.dpadDownWasPressed()) {
+                Outtake.TARGET_VELOCITY = Math.max(0, Outtake.TARGET_VELOCITY - 100);
 
+            }
+            telemetry.addData("flywheel target", Outtake.TARGET_VELOCITY);
             if (outtakeOn) {
                 outTake.turn_motor(volt);
             } else {
@@ -74,16 +82,18 @@ public class OutreachTeleop extends LinearOpMode{
 
             //B shoots once flywheel had 1 sec to spin up
             //isReady() never hits at 1/3 speed so we dont use it here
-            if (gamepad1.b && !running && outtakeOn && spinTimer.seconds() >= 1.0){
+            if (gamepad1.b) {
                 outTake.turnServo();
-                timer.reset();
-                running = true;
+//                timer.reset();
+//                running = true;
+            } else {
+                outTake.offServo();
             }
 
-            if (running && timer.seconds() >= 2.0){
-                outTake.offServo(); // <-- Add this so it stops spinning!
-                running = false;
-            }
+//            if (running && timer.seconds() >= 2.0){
+//                outTake.offServo(); // <-- Add this so it stops spinning!
+//                running = false;
+//            }
 
             //calls the Mecanum Drive method every time it looks, left stick click is slow mode
             driveTrain.MecanumDriveVoltage(drive, strafe, rotation, gamepad1.left_stick_button ? 0.15 : 1, volt);

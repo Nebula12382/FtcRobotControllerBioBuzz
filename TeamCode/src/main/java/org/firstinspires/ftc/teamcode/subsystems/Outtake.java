@@ -14,8 +14,8 @@ public class Outtake {
     private CRServo pollenServo;
 
     //encoder ticks per second at full speed for a 6000 RPM motor (goBILDA Yellow Jacket / REV HD Hex)
-    private static final double MAX_VELOCITY = 2800;
-    private static final double TARGET_VELOCITY = 4000 * 28 / 60.0;
+    public static final double MAX_VELOCITY = 2800;
+    public static double TARGET_VELOCITY = 4000 * 28 / 60.0;
 
     private static final double NOMINAL_VOLTAGE = 12.0;
 
