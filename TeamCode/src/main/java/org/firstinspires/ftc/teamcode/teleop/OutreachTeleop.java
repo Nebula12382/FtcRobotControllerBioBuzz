@@ -17,6 +17,8 @@ public class OutreachTeleop extends LinearOpMode{
     private final Intake intake = new Intake();
     private final ElapsedTime timer = new ElapsedTime();
     private final ElapsedTime voltTimer = new ElapsedTime();
+    //how long flywheel has been on
+    private final ElapsedTime spinTimer = new ElapsedTime();
 
     private boolean outtakeOn = false;
     private boolean lastA = false;
@@ -28,8 +30,8 @@ public class OutreachTeleop extends LinearOpMode{
         outTake.HardwareMapSubsystem(hardwareMap);
         intake.HardwareMapSubsystem(hardwareMap);
 
-        //shooter at 1/3 speed
-        outTake.speedScale = 1.0 / 3.0;
+        //shooter at 0.4 speed, bumped up from 1/3
+        outTake.speedScale = 0.6;
 
         waitForStart();
         while (opModeIsActive()) {
@@ -57,8 +59,10 @@ public class OutreachTeleop extends LinearOpMode{
             }
 
             //A toggles flywheel
-            if (gamepad1.a && !lastA)
+            if (gamepad1.a && !lastA) {
                 outtakeOn = !outtakeOn;
+                spinTimer.reset();
+            }
 
             lastA = gamepad1.a;
 
@@ -68,8 +72,9 @@ public class OutreachTeleop extends LinearOpMode{
                 outTake.stop();
             }
 
-            //right bumper shoots, only when flywheel is up to speed
-            if (gamepad1.right_bumper && !running && outtakeOn && outTake.isReady()){
+            //B shoots once flywheel had 1 sec to spin up
+            //isReady() never hits at 1/3 speed so we dont use it here
+            if (gamepad1.b && !running && outtakeOn && spinTimer.seconds() >= 1.0){
                 outTake.turnServo();
                 timer.reset();
                 running = true;
