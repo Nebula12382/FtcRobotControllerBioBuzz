@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystems;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.CRServo;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -31,6 +32,7 @@ public class Outtake {
     //multiplies the target speed, outreach teleop sets this to 1/3
     public double speedScale = 1.0;
 
+    private static Limelight3A limelight;
     private double target(){
         return TARGET_VELOCITY * speedScale;
     }
@@ -39,6 +41,7 @@ public class Outtake {
         //flywheelNectar = hardwareMap.get(DcMotorEx.class,"flywheelNectar");
         flywheelPollen = hardwareMap.get(DcMotorEx.class,"flywheelPollen");
         pollenServo = hardwareMap.get(CRServo.class,"pollenServo");
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
         //flywheelNectar.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         //we do our own speed control, encoder still works
@@ -46,6 +49,12 @@ public class Outtake {
         //coasts instead of braking
         flywheelPollen.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
     }
+
+    public void startLimeLight(){
+        limelight.start();
+        limelight.pipelineSwitch(0);
+    }
+
 
     //call every loop, low battery gets more power so speed stays the same
     public void turn_motor(double volt){
