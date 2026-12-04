@@ -71,7 +71,6 @@ public class OutreachTeleop extends LinearOpMode{
             }
             if (gamepad1.dpadDownWasPressed()) {
                 Outtake.TARGET_VELOCITY = Math.max(0, Outtake.TARGET_VELOCITY - 100);
-
             }
             telemetry.addData("flywheel target", Outtake.TARGET_VELOCITY);
             if (outtakeOn) {

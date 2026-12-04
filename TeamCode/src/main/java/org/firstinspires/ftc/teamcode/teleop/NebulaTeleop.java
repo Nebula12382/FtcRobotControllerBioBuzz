@@ -67,7 +67,12 @@ public class NebulaTeleop extends LinearOpMode {
                 volt = driveTrain.GetVolt(hardwareMap);
                 voltTimer.reset();
             }
-
+            if (gamepad1.dpadUpWasPressed()) {
+                Outtake.TARGET_VELOCITY = Math.min(Outtake.TARGET_VELOCITY + 50, Outtake.MAX_VELOCITY);
+            }
+            if (gamepad1.dpadDownWasPressed()) {
+                Outtake.TARGET_VELOCITY = Math.max(0, Outtake.TARGET_VELOCITY - 50);
+            }
             // Right trigger for intake
             if (gamepad1.right_trigger > 0.1) {
                 intake.in();

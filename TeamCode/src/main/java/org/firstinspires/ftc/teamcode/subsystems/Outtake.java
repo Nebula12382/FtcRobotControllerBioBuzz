@@ -24,7 +24,7 @@ public class Outtake {
 
     public static double kF = 0.53;
     public static double kP = 0.0005;
-    public static double kI = 0.00053;
+    public static double kI = 0.00033;
     public static double kD = 0.00000;
 
     private final ElapsedTime pidTimer = new ElapsedTime();
