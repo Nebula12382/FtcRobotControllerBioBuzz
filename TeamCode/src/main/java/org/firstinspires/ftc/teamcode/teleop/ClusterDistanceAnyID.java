@@ -10,7 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
 import java.util.List;
 
-@TeleOp(name = "Cluster Distance Any ID", group = "Teleop")
+//@TeleOp(name = "Cluster Distance Any ID", group = "Teleop")
 public class ClusterDistanceAnyID extends LinearOpMode {
 
     private Limelight3A limelight;

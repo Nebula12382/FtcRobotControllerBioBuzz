@@ -11,23 +11,37 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.subsystems.DriveTrain;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.subsystems.LimelightSubSystem;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 
 @TeleOp(name = "Nebula Teleop", group = "TeleOp")
-public class NebulaTeleop extends LinearOpMode {
+public abstract class NebulaTeleop extends LinearOpMode {
+    private final String allianceColor;
+    protected final boolean fieldCentric;
+
+    public NebulaTeleop(String allianceColor) {
+        this(allianceColor, true); // Defaults to field-centric
+    }
+
+    public NebulaTeleop(String allianceColor, boolean fieldCentric) {
+        this.allianceColor = allianceColor;
+        this.fieldCentric = fieldCentric;
+    }
+
     private final DriveTrain driveTrain = new DriveTrain();
     private final Outtake outTake = new Outtake();
     private final Intake intake = new Intake();
     private final ElapsedTime timer = new ElapsedTime();
     private final ElapsedTime voltTimer = new ElapsedTime();
 
+    private final LimelightSubSystem limelight = new LimelightSubSystem();
     private IMU imu;
 
     private boolean outtakeOn = false;
     private boolean lastA = false;
     private boolean running = false;
     private double volt = 12.0;
-    protected boolean fieldCentric = true;
+
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -35,6 +49,10 @@ public class NebulaTeleop extends LinearOpMode {
         driveTrain.HardwareMapSubsystem(hardwareMap);
         outTake.HardwareMapSubsystem(hardwareMap);
         intake.HardwareMapSubsystem(hardwareMap);
+        limelight.HardwareMapSubsystem(hardwareMap);
+
+        limelight.startLimelight();
+        limelight.switchPipeline(allianceColor);
 
         imu = hardwareMap.get(IMU.class, "imu");
         IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
@@ -45,6 +63,8 @@ public class NebulaTeleop extends LinearOpMode {
 
         waitForStart();
         while (opModeIsActive()) {
+
+
             if (gamepad1.options || gamepad1.back) {
                 imu.resetYaw();
             }
@@ -120,7 +140,17 @@ public class NebulaTeleop extends LinearOpMode {
             telemetry.addData("Heading (deg)", Math.toDegrees(botHeading));
             telemetry.addData("Battery (V)", volt);
 
+
+            double distToCenter = limelight.get3Ddistance();
+            if (distToCenter == Integer.MIN_VALUE ){
+                telemetry.addData("Vision", "No Tag Seen");
+            }
+            else{
+                telemetry.addData("3D Straight Dist to Center (in)", "%.2f", distToCenter);
+            }
+
             telemetry.update();
         }
+        limelight.turnoffLimeLight();
     }
 }

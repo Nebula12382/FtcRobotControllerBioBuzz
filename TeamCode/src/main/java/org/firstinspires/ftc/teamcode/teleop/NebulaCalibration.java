@@ -41,7 +41,7 @@ import java.util.Locale;
  * NOTE: Limelight SDK method names are written from memory. Check them against the current
  * FTC SDK javadoc before running on the robot.
  */
-@TeleOp(name = "Nebula Calibration", group = "TeleOp")
+//@TeleOp(name = "Nebula Calibration", group = "TeleOp")
 public class NebulaCalibration extends LinearOpMode {
 
     // =====================================================================

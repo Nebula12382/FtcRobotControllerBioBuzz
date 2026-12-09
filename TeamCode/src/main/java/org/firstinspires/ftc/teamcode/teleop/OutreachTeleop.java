@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 
 //same as NebulaTeleop but the shooter runs at 1/3 speed for outreach demos
-@TeleOp(name = "Outreach Teleop", group = "TeleOp")
+//@TeleOp(name = "Outreach Teleop", group = "TeleOp")
 public class OutreachTeleop extends LinearOpMode{
     private final DriveTrain driveTrain = new DriveTrain();
     private final Outtake outTake = new Outtake();

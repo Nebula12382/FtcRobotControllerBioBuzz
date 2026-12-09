@@ -1,0 +1,56 @@
+package org.firstinspires.ftc.teamcode.subsystems;
+
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
+
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+
+public class LimelightSubSystem {
+    private Limelight3A limelight;
+
+
+    public void HardwareMapSubsystem(HardwareMap hardwareMap){
+        limelight = hardwareMap.get(Limelight3A.class,"limelight");
+    }
+
+
+    public void startLimelight(){
+        limelight.setPollRateHz(100);
+        limelight.start();
+    }
+
+    public void switchPipeline(String color){
+        if (color.equals("red")){
+            limelight.pipelineSwitch(0);
+        }
+        else if (color.equals("blue")){
+            limelight.pipelineSwitch(1);
+        }
+    }
+
+    public double get3Ddistance() {
+        LLResult result = limelight.getLatestResult();
+        if (result == null || !result.isValid()) {
+            return Integer.MIN_VALUE;
+        }
+
+        Pose3D botpose = result.getBotpose();
+        if (botpose == null) {
+            return Integer.MIN_VALUE;
+        }
+
+        double xMeters = botpose.getPosition().x;
+        double yMeters = botpose.getPosition().y;
+        double zMeters = botpose.getPosition().z;
+
+        return Math.sqrt(
+                xMeters * xMeters + yMeters * yMeters + zMeters * zMeters
+        ) * 39.3701;
+    }
+
+    public void turnoffLimeLight(){
+        limelight.stop();
+    }
+}
