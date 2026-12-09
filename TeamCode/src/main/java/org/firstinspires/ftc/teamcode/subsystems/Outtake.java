@@ -23,7 +23,7 @@ public class Outtake {
     private static final double NOMINAL_VOLTAGE = 12.0;
 
     public static double kF = 0.53;
-    public static double kP = 0.0005;
+    public static double kP = 0.005;
     public static double kI = 0.00033;
     public static double kD = 0.00000;
 
