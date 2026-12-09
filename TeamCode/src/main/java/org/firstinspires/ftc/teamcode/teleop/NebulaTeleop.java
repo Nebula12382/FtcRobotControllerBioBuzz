@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.LimelightSubSystem;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 
-@TeleOp(name = "Nebula Teleop", group = "TeleOp")
+
 public abstract class NebulaTeleop extends LinearOpMode {
     private final String allianceColor;
     protected final boolean fieldCentric;
