@@ -1,5 +1,4 @@
-package org.firstinspires.ftc.teamcode.teleop;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+package org.firstinspires.ftc.teamcode.teleop.teleopTests;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 

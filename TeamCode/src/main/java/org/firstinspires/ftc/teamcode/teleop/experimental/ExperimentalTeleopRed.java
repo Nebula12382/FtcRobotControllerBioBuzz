@@ -1,8 +1,8 @@
-package org.firstinspires.ftc.teamcode.experimental;
+package org.firstinspires.ftc.teamcode.teleop.experimental;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.teleop.NebulaTeleop;
+import org.firstinspires.ftc.teamcode.teleop.MainTeleop.NebulaTeleop;
 
 // same as Nebula Teleop Red (same PID and controls) plus the shot physics readouts (SHOT / D-PAD)
 // numbers in ShotPhysics are placeholders until we have the robot measurements, dont use at competition
