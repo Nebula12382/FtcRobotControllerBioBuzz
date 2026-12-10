@@ -106,7 +106,7 @@ public class Outtake {
         lastError = error;
 
         // base power for this speed, bumped up when the battery is low
-        double feedforward = (kF * speedScale) * (NOMINAL_VOLTAGE / volt);
+        double feedforward = (kF * speedScale);
 
         // add it all up, keep it between 0 and 1 (never spin backwards)
         power = feedforward + (kP * error) + (kI * integralSum) + (kD * derivative);
