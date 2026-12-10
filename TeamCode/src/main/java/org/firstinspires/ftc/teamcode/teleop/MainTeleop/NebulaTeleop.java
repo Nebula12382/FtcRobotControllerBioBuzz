@@ -141,6 +141,24 @@ public abstract class NebulaTeleop extends LinearOpMode {
             } else if (!running) {
                 outTake.offServo();
             }
+
+            double aimError = limelight.getAngleToClusterDeg();
+
+            // Auto-aim when holding Left Bumper (still allows field-centric driving!)
+            if (gamepad1.left_bumper && aimError != Integer.MIN_VALUE) {
+                double kP = 0.025;       // Turn speed proportional to angle error (tune this!)
+                double minTurn = 0.08;   // Minimum power to overcome wheel friction (tune this!)
+                double deadband = 1.5;   // Stop turning once within +-1.5 degrees
+
+                if (Math.abs(aimError) <= deadband) {
+                    rotation = 0.0;
+                } else {
+                    double turnPower = (aimError * kP) + Math.copySign(minTurn, aimError);
+                    // Clamp turn power so it never spins too fast
+                    rotation = Math.max(-0.6, Math.min(0.6, turnPower));
+                }
+            }
+
             driveTrain.MecanumDriveVoltage(drive, strafe, rotation, gamepad1.left_stick_button ? 0.15 : 1, volt);
 
             // experimental only: shot readiness first so the driver sees it at the top

@@ -64,6 +64,31 @@ public class LimelightSubSystem {
         ) * 39.3701;
     }
 
+    public double getAngleToClusterDeg() {
+        LLResult result = limelight.getLatestResult();
+        if (result == null || !result.isValid()) {
+            return Integer.MIN_VALUE;
+        }
+
+        Pose3D botpose = result.getBotpose();
+        if (botpose == null) {
+            return Integer.MIN_VALUE;
+        }
+
+        double xMeters = botpose.getPosition().x;
+        double yMeters = botpose.getPosition().y;
+        double robotYawDeg = botpose.getOrientation().getYaw();
+
+        double angleToOriginDeg = Math.toDegrees(Math.atan2(-yMeters, -xMeters));
+        double errorDeg = angleToOriginDeg - robotYawDeg;
+
+        while (errorDeg > 180) errorDeg -= 360;
+        while (errorDeg < -180) errorDeg += 360;
+
+        return errorDeg;
+    }
+
+
     public void turnoffLimeLight(){
         limelight.stop();
     }
