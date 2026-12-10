@@ -1,0 +1,14 @@
+package org.firstinspires.ftc.teamcode.experimental;
+
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
+import org.firstinspires.ftc.teamcode.teleop.NebulaTeleop;
+
+// same as Nebula Teleop Red (same PID and controls) plus the shot physics readouts (SHOT / D-PAD)
+// numbers in ShotPhysics are placeholders until we have the robot measurements, dont use at competition
+@TeleOp(name = "EXPERIMENTAL Teleop Red", group = "Experimental")
+public class ExperimentalTeleopRed extends NebulaTeleop {
+    public ExperimentalTeleopRed() {
+        super("red", true, true);
+    }
+}

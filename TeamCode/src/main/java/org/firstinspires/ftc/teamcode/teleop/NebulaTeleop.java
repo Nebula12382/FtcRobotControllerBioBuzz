@@ -13,19 +13,27 @@ import org.firstinspires.ftc.teamcode.subsystems.DriveTrain;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.LimelightSubSystem;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
+import org.firstinspires.ftc.teamcode.subsystems.ShotPhysics;
 
 
 public abstract class NebulaTeleop extends LinearOpMode {
     private final String allianceColor;
     protected final boolean fieldCentric;
+    // true = show the shot physics readouts (SHOT / D-PAD), only the experimental teleops turn this on
+    protected final boolean useShotPhysics;
 
     public NebulaTeleop(String allianceColor) {
         this(allianceColor, true); // Defaults to field-centric
     }
 
     public NebulaTeleop(String allianceColor, boolean fieldCentric) {
+        this(allianceColor, fieldCentric, false);
+    }
+
+    public NebulaTeleop(String allianceColor, boolean fieldCentric, boolean useShotPhysics) {
         this.allianceColor = allianceColor;
         this.fieldCentric = fieldCentric;
+        this.useShotPhysics = useShotPhysics;
     }
 
     private final DriveTrain driveTrain = new DriveTrain();
@@ -88,10 +96,10 @@ public abstract class NebulaTeleop extends LinearOpMode {
                 voltTimer.reset();
             }
             if (gamepad1.dpadUpWasPressed()) {
-                Outtake.TARGET_VELOCITY = Math.min(Outtake.TARGET_VELOCITY + 50, Outtake.MAX_VELOCITY);
+                Outtake.TARGET_VELOCITY = Math.min(Outtake.TARGET_VELOCITY + Outtake.DPAD_STEP, Outtake.MAX_VELOCITY);
             }
             if (gamepad1.dpadDownWasPressed()) {
-                Outtake.TARGET_VELOCITY = Math.max(0, Outtake.TARGET_VELOCITY - 50);
+                Outtake.TARGET_VELOCITY = Math.max(0, Outtake.TARGET_VELOCITY - Outtake.DPAD_STEP);
             }
             // Right trigger for intake
             if (gamepad1.right_trigger > 0.1) {
@@ -128,25 +136,37 @@ public abstract class NebulaTeleop extends LinearOpMode {
                 outTake.offServo();
                 running = false;
             }
+            // B is manual feed; don't shut off the servo while the right bumper feed is running
             if (gamepad1.b) {
                 outTake.turnServo();
-            } else {
+            } else if (!running) {
                 outTake.offServo();
             }
             driveTrain.MecanumDriveVoltage(drive, strafe, rotation, gamepad1.left_stick_button ? 0.15 : 1, volt);
+
+            // experimental only: shot readiness first so the driver sees it at the top
+            if (useShotPhysics) {
+                double distIn = limelight.getFloorDistance();
+                double needed = ShotPhysics.requiredTicksPerSec(distIn);
+                telemetry.addData("SHOT", outTake.shotStatus(distIn, outtakeOn));
+                telemetry.addData("D-PAD", outTake.dpadPresses(distIn));
+                telemetry.addData("Distance to goal (in)", Double.isNaN(distIn) ? "NO TAG" : String.format("%.1f", distIn));
+                telemetry.addData("Needed flywheel (ticks/s)", Double.isNaN(needed) ? "--" : String.format("%.0f", needed));
+            }
 
             outTake.update_telemetry(telemetry);
             driveTrain.Telemetry(telemetry);
             telemetry.addData("Heading (deg)", Math.toDegrees(botHeading));
             telemetry.addData("Battery (V)", volt);
 
-
-            double distToCenter = limelight.get3Ddistance();
-            if (distToCenter == Integer.MIN_VALUE ){
-                telemetry.addData("Vision", "No Tag Seen");
-            }
-            else{
-                telemetry.addData("3D Straight Dist to Center (in)", "%.2f", distToCenter);
+            if (!useShotPhysics) {
+                double distToCenter = limelight.get3Ddistance();
+                if (distToCenter == Integer.MIN_VALUE ){
+                    telemetry.addData("Vision", "No Tag Seen");
+                }
+                else{
+                    telemetry.addData("3D Straight Dist to Center (in)", "%.2f", distToCenter);
+                }
             }
 
             telemetry.update();

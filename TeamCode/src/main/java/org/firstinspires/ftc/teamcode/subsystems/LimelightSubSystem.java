@@ -30,13 +30,27 @@ public class LimelightSubSystem {
         }
     }
 
-    public double get3Ddistance() {
+    //robot pose from the tags, null when nothing is seen
+    private Pose3D botpose() {
         LLResult result = limelight.getLatestResult();
         if (result == null || !result.isValid()) {
-            return Integer.MIN_VALUE;
+            return null;
         }
+        return result.getBotpose();
+    }
 
-        Pose3D botpose = result.getBotpose();
+    //floor distance to the tag cluster center (field origin in the .fmap), in inches. NaN = no tag
+    //this is the one the shot physics wants, height is handled separately
+    public double getFloorDistance() {
+        Pose3D botpose = botpose();
+        if (botpose == null) {
+            return Double.NaN;
+        }
+        return Math.hypot(botpose.getPosition().x, botpose.getPosition().y) * 39.3701;
+    }
+
+    public double get3Ddistance() {
+        Pose3D botpose = botpose();
         if (botpose == null) {
             return Integer.MIN_VALUE;
         }

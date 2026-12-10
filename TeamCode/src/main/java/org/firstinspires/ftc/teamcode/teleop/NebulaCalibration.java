@@ -62,12 +62,10 @@ public class NebulaCalibration extends LinearOpMode {
     static final double CAMERA_TO_SHOOTER_IN = 0.0;
     static final double TAG_TO_GOAL_IN       = 0.0;
 
-    // Must match Outtake.java: TARGET_VELOCITY = 4000 * 28 / 60 (4000 RPM at 28 ticks/rev).
-    // RPM here is MOTOR RPM, the same units your Outtake uses.
-    static final double BASE_RPM      = 4000.0;
+    // RPM here is MOTOR RPM (28 ticks/rev), the same units your Outtake uses.
     static final double TICKS_PER_REV = 28.0;
-    static final double START_RPM     = 4000.0;
-    static final double MAX_RPM       = 6000.0;       // matches Outtake MAX_VELOCITY (2800 ticks/s)
+    static final double START_RPM     = 3200.0;       // ~= Outtake TARGET_VELOCITY 1500 ticks/s
+    static final double MAX_RPM       = 4000.0;       // matches Outtake MAX_VELOCITY (1866 ticks/s)
 
     static final double STABLE_TOL_RPM = 40.0;        // "stable" = within this many RPM of target
     static final double STABLE_TIME_S  = 0.5;         // ...for at least this long, before shooting
@@ -187,7 +185,8 @@ public class NebulaCalibration extends LinearOpMode {
             if (btnBack && !lastBack) { scored = 0; missed = 0; }
 
             // Outtake's target is TARGET_VELOCITY * speedScale, so this sets the RPM we want.
-            outTake.speedScale = targetRpm / BASE_RPM;
+            // uses the live TARGET_VELOCITY so it stays right when Outtake's value changes
+            outTake.speedScale = (targetRpm * TICKS_PER_REV / 60.0) / Math.max(Outtake.TARGET_VELOCITY, 1); // max: target can be dialed to 0 in another opmode
 
             // ---------- flywheel ----------
             if (outtakeOn) {

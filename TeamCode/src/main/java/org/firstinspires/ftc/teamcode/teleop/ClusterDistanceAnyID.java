@@ -26,10 +26,10 @@ public class ClusterDistanceAnyID extends LinearOpMode {
         while (opModeIsActive()) {
             LLResult result = limelight.getLatestResult();
 
-            if (result != null && result.isValid()) {
+            Pose3D botpose = (result != null && result.isValid()) ? result.getBotpose() : null;
+            if (botpose != null) {
                 // 1. Distance from Limelight to the cluster center (0, 0, 0)
                 // Works automatically whether 1, 2, 3, or 4 tags are seen
-                Pose3D botpose = result.getBotpose();
                 double xMeters = botpose.getPosition().x;
                 double yMeters = botpose.getPosition().y;
                 double zMeters = botpose.getPosition().z;
