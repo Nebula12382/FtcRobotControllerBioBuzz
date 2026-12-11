@@ -6,10 +6,12 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.roadrunner.Drawing;
 import org.firstinspires.ftc.teamcode.roadrunner.MecanumDrive;
+import org.firstinspires.ftc.teamcode.roadrunner.PinpointLocalizer;
 
 //drive around and check the x, y and heading on telemetry match what the robot actually did
 public class LocalizationTest extends LinearOpMode {
@@ -36,6 +38,12 @@ public class LocalizationTest extends LinearOpMode {
             telemetry.addData("x", pose.position.x);
             telemetry.addData("y", pose.position.y);
             telemetry.addData("heading (deg)", Math.toDegrees(pose.heading.toDouble()));
+
+            //if pose is stuck at 0 look here, pose only updates when status is READY
+            GoBildaPinpointDriver pinpoint = ((PinpointLocalizer) drive.localizer).driver;
+            telemetry.addData("pinpoint status", pinpoint.getDeviceStatus());
+            telemetry.addData("raw par (X port) ticks", pinpoint.getEncoderX());
+            telemetry.addData("raw perp (Y port) ticks", pinpoint.getEncoderY());
             telemetry.update();
 
             TelemetryPacket packet = new TelemetryPacket();
