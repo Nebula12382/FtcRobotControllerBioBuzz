@@ -124,21 +124,12 @@ public abstract class NebulaTeleop extends LinearOpMode {
             } else {
                 outTake.stop();
             }
+            boolean shoot = gamepad1.right_bumper && outtakeOn && outTake.isReady();
 
-            if (gamepad1.right_bumper && !running && outtakeOn && outTake.isReady()) {
+// Right bumper = shoot while held, B = manual feed
+            if (shoot || gamepad1.b) {
                 outTake.turnServo();
-                timer.reset();
-                running = true;
-            }
-
-            if (running && timer.seconds() >= 2.0) {
-                outTake.offServo();
-                running = false;
-            }
-            // B is manual feed; don't shut off the servo while the right bumper feed is running
-            if (gamepad1.b) {
-                outTake.turnServo();
-            } else if (!running) {
+            } else {
                 outTake.offServo();
             }
 

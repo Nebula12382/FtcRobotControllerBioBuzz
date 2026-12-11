@@ -34,9 +34,9 @@ public class Outtake {
     // F: base power to hold TARGET_VELOCITY at 12V
     public static double kF = 0.53;
     // P: pushes harder the further we are from the target speed
-    public static double kP = 0.005;
+    public static double kP = 0.00349;
     // I: fixes small errors that stick around over time
-    public static double kI = 0.00033;
+    public static double kI = 0.000332;
     // D: reacts to how fast the error changes (off, speed reading is too noisy)
     public static double kD = 0.00000;
 
