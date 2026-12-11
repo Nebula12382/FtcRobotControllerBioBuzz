@@ -150,7 +150,7 @@ public abstract class NebulaTeleop extends LinearOpMode {
                 }
             }
 
-            driveTrain.MecanumDriveVoltage(drive, strafe, rotation, gamepad1.left_stick_button ? 0.15 : 1, volt);
+            driveTrain.MecanumDriveVoltage(drive, strafe, rotation, gamepad1.left_stick_button ? 0.15 : 1);
 
             // experimental only: shot readiness first so the driver sees it at the top
             if (useShotPhysics) {
