@@ -22,7 +22,7 @@ public class Outtake {
     // Top speed we let the driver dial in: 1866 ticks/s = 4000 RPM at 28 ticks/rev (motor free speed is 2800)
     public static final double MAX_VELOCITY = 1866;
     // the speed we want the flywheel to spin at
-    public static double TARGET_VELOCITY = 1500;
+    public static double TARGET_VELOCITY = 1280;
     // ticks/s per d-pad press in NebulaTeleop
     public static final double DPAD_STEP = 50;
 
@@ -32,13 +32,13 @@ public class Outtake {
     // ===== PID numbers (tune these on dashboard) =====
 
     // F: base power to hold TARGET_VELOCITY at 12V
-    public static double kF = 0.53;
+    public static double kF = 0.5245;
     // P: pushes harder the further we are from the target speed
     public static double kP = 0.00349;
     // I: fixes small errors that stick around over time
-    public static double kI = 0.000332;
+    public static double kI = 0.00033045;
     // D: reacts to how fast the error changes (off, speed reading is too noisy)
-    public static double kD = 0.00000;
+    public static double kD = 0.00003;
 
     // times how long since the last loop
     private final ElapsedTime pidTimer = new ElapsedTime();
