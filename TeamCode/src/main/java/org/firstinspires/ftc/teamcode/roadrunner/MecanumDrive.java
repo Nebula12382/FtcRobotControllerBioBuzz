@@ -123,11 +123,14 @@ public final class MecanumDrive {
             module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
-        //same motor names as DriveTrain
-        leftFront = hardwareMap.get(DcMotorEx.class, "fl");
-        leftBack = hardwareMap.get(DcMotorEx.class, "bl");
-        rightBack = hardwareMap.get(DcMotorEx.class, "br");
-        rightFront = hardwareMap.get(DcMotorEx.class, "fr");
+        //the config names are swapped left/right: MecanumMotorDirectionDebugger spun front RIGHT for "fl", etc.
+        //(config: port 0 "fr" = front left wheel, port 1 "fl" = front right, port 2 "bl" = back right, port 3 "br" = back left)
+        //fixed only here so teleop's DriveTrain, which was written around the old names, keeps working.
+        //if the config itself ever gets fixed, put these back to "fl", "bl", "br", "fr"
+        leftFront = hardwareMap.get(DcMotorEx.class, "fr");
+        leftBack = hardwareMap.get(DcMotorEx.class, "br");
+        rightBack = hardwareMap.get(DcMotorEx.class, "bl");
+        rightFront = hardwareMap.get(DcMotorEx.class, "fl");
 
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -135,6 +138,7 @@ public final class MecanumDrive {
         rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         //positive power has to drive every wheel forward, run MecanumMotorDirectionDebugger and reverse the ones that dont
+        //TODO recheck: all 4 REVERSE is almost never right (one side is usually FORWARD), rerun the debugger now that the names are fixed
         leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
         leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
         rightBack.setDirection(DcMotorSimple.Direction.REVERSE);

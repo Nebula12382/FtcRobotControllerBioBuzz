@@ -26,6 +26,9 @@ X (should be front left):             front right, fwd/back? ______
 Y (should be front right):            front left, fwd/back? ______
 B (should be back right):             back left, fwd/back? ______
 A (should be back left):              back right, fwd/back? ______
+^ every wheel was swapped left/right. FIXED in MecanumDrive.java (motor names).
+  RERUN this test: each button should now spin the right wheel. Write fwd/back for each,
+  then flip setDirection in MecanumDrive.java for any wheel that spins backward.
 
 
 ---------------- 2. DeadWheelDirectionDebugger -------

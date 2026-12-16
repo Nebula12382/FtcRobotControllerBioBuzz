@@ -38,6 +38,7 @@ public class ExperimentalAutonBlue extends LinearOpMode {
     static final double TAG_TIMEOUT = 1.0;      // how long to look for the tags before shooting anyway
     static final double AIM_DEADBAND = 1.5;     // degrees, close enough
     static final double MAX_AIM = 20;           // degrees, we start facing the cell so more than this is a bad read
+    static final double SHOOTER_OFFSET_LEFT = 5.5; // in, flywheel is this far LEFT of the robot center (from CAD). 0 = aim the robot center
     static final double SPINUP_TIMEOUT = 3.0;   // shoot anyway if the flywheel isnt ready by then
     static final double FEED_SECONDS = 0.4;     // servo time to feed ONE ball, tune this
     static final double SHOT_GAP = 0.5;         // lets the flywheel slow down from a shot before we check its ready again
@@ -69,7 +70,9 @@ public class ExperimentalAutonBlue extends LinearOpMode {
                 outTake.stop();
                 return false;
             }
-            outTake.turn_motor(volt);
+            // same as teleop: limelight distance picks the flywheel speed (Leo's regression past 40 in).
+            // no tag = MIN_VALUE, which is under 40 so it falls back to TARGET_VELOCITY
+            outTake.turn_motor(volt, limelight.get3Ddistance());
             return true;
         };
 
@@ -116,7 +119,15 @@ public class ExperimentalAutonBlue extends LinearOpMode {
 
                 double error = limelight.getAngleToClusterDeg();
                 if (error == Integer.MIN_VALUE) return timer.seconds() < TAG_TIMEOUT;
-                if (Math.abs(error) <= AIM_DEADBAND || Math.abs(error) > MAX_AIM) return false;
+                if (Math.abs(error) > MAX_AIM) return false;
+
+                // the limelight lines up the robot CENTER, but the flywheel is off to the left,
+                // so turn a little right until the ball's path (not the center) points at the cell
+                double dist = limelight.getFloorDistance();
+                if (!Double.isNaN(dist) && dist > SHOOTER_OFFSET_LEFT) {
+                    error -= Math.toDegrees(Math.asin(SHOOTER_OFFSET_LEFT / dist));
+                }
+                if (Math.abs(error) <= AIM_DEADBAND) return false;
 
                 // both count left as positive so no sign flip
                 drive.updatePoseEstimate();
