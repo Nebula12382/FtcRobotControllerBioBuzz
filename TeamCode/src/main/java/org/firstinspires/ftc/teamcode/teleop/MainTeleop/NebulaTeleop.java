@@ -100,6 +100,16 @@ public abstract class NebulaTeleop extends LinearOpMode {
             if (gamepad1.dpadDownWasPressed()) {
                 Outtake.TARGET_VELOCITY = Math.max(0, Outtake.TARGET_VELOCITY - Outtake.DPAD_STEP);
             }
+            if (gamepad1.dpadRightWasPressed()){
+                Outtake.TARGET_VELOCITY = Math.min(Outtake.TARGET_VELOCITY + 10, Outtake.MAX_VELOCITY);
+            }
+            if (gamepad1.dpadLeftWasPressed()){
+                Outtake.TARGET_VELOCITY = Math.max(0, Outtake.TARGET_VELOCITY - 10);
+
+            }
+
+
+
             // Right trigger for intake
             if (gamepad1.right_trigger > 0.1) {
                 intake.in();
@@ -113,6 +123,14 @@ public abstract class NebulaTeleop extends LinearOpMode {
                 intake.stop();
             }
 
+            double distToCenter = limelight.get3Ddistance();
+            if (distToCenter == Integer.MIN_VALUE ){
+                telemetry.addData("Vision", "No Tag Seen");
+            }
+            else{
+                telemetry.addData("3D Straight Dist to Center (in)", "%.2f", distToCenter);
+            }
+
             // A toggles flywheel
             if (gamepad1.a && !lastA)
                 outtakeOn = !outtakeOn;
@@ -120,7 +138,7 @@ public abstract class NebulaTeleop extends LinearOpMode {
             lastA = gamepad1.a;
 
             if (outtakeOn) {
-                outTake.turn_motor(volt);
+                outTake.turn_motor(volt,distToCenter);
             } else {
                 outTake.stop();
             }
@@ -167,15 +185,7 @@ public abstract class NebulaTeleop extends LinearOpMode {
             telemetry.addData("Heading (deg)", Math.toDegrees(botHeading));
             telemetry.addData("Battery (V)", volt);
 
-            if (!useShotPhysics) {
-                double distToCenter = limelight.get3Ddistance();
-                if (distToCenter == Integer.MIN_VALUE ){
-                    telemetry.addData("Vision", "No Tag Seen");
-                }
-                else{
-                    telemetry.addData("3D Straight Dist to Center (in)", "%.2f", distToCenter);
-                }
-            }
+
 
             telemetry.update();
         }

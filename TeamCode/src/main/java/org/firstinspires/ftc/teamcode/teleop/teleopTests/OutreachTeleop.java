@@ -73,7 +73,7 @@ public class OutreachTeleop extends LinearOpMode{
             }
             telemetry.addData("flywheel target", Outtake.TARGET_VELOCITY);
             if (outtakeOn) {
-                outTake.turn_motor(volt);
+                outTake.turn_motor(volt,0);
             } else {
                 outTake.stop();
             }

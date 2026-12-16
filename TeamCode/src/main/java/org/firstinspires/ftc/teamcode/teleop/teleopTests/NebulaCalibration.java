@@ -189,7 +189,7 @@ public class NebulaCalibration extends LinearOpMode {
 
             // ---------- flywheel ----------
             if (outtakeOn) {
-                outTake.turn_motor(volt);
+                outTake.turn_motor(volt,0);
             } else {
                 outTake.stop();
             }

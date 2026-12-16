@@ -22,23 +22,28 @@ public class Outtake {
     // Top speed we let the driver dial in: 1866 ticks/s = 4000 RPM at 28 ticks/rev (motor free speed is 2800)
     public static final double MAX_VELOCITY = 1866;
     // the speed we want the flywheel to spin at
-    public static double TARGET_VELOCITY = 1280;
+    public static double TARGET_VELOCITY = 1120;
     // ticks/s per d-pad press in NebulaTeleop
     public static final double DPAD_STEP = 50;
 
     // the battery voltage our numbers were tuned at
     private static final double NOMINAL_VOLTAGE = 12.0;
 
+    public static final double A = -0.0927969;
+    public static final double B = 19.79083;
+
+    public static final double C = 290.83367;
+
     // ===== PID numbers (tune these on dashboard) =====
 
     // F: base power to hold TARGET_VELOCITY at 12V
-    public static double kF = 0.5245;
+    public static double kF = 0.52285;
     // P: pushes harder the further we are from the target speed
-    public static double kP = 0.00349;
+    public static double kP = 0.0034915;
     // I: fixes small errors that stick around over time
-    public static double kI = 0.00033045;
+    public static double kI = 0.00033035;
     // D: reacts to how fast the error changes (off, speed reading is too noisy)
-    public static double kD = 0.00003;
+    public static double kD = 0.00008;
 
     // times how long since the last loop
     private final ElapsedTime pidTimer = new ElapsedTime();
@@ -59,6 +64,9 @@ public class Outtake {
     public double speedScale = 1.0;
 
     // the actual speed we're aiming for right now
+    public double regression(double x){
+        return (int) ((A*(x*x)) + (B*x) +C);
+    }
     private double target() {
         return TARGET_VELOCITY * speedScale;
     }
@@ -82,9 +90,15 @@ public class Outtake {
 
     // call this every loop to keep the flywheel at the target speed
     // volt = current battery voltage
-    public void turn_motor(double volt) {
-        // how far off are we? positive = too slow, negative = too fast
+    public void turn_motor(double volt,double x) {
         double currentTarget = target();
+        // how far off are we? positive = too slow, negative = too fast
+        if (x<40){
+            currentTarget = target();
+        }
+        else {
+            currentTarget = regression(x);
+        }
         double currentVelocity = flywheelPollen.getVelocity();
         double error = currentTarget - currentVelocity;
 
