@@ -1,0 +1,125 @@
+====================================================
+  TUNING NUMBERS - fill in the blanks, send to Claude
+====================================================
+Driver Hub > TeleOp list > "roadrunner" group
+Go in order. Stop at every SEND line.
+Laptop has to be on the robot wifi for the links.
+
+
+---------------- ROBOT (tape measure) ----------------
+
+Length (in):                          17.9
+Width (in):                           14.3
+Pods (swingarm or 4-bar):             4-bar
+Forward pod, in left/right of center: left, ______ in
+Sideways pod, in front/behind center: ______
+Shooter height off floor (in):        8.1
+Launch angle (deg up from flat):      65
+Shoots out the front or back:         front (intake side)
+
+
+---------------- 1. MecanumMotorDirectionDebugger ----
+WHEELS OFF THE GROUND. Hold each button.
+Write which wheel spun + forward or backward.
+
+X (should be front left):             front right, fwd/back? ______
+Y (should be front right):            front left, fwd/back? ______
+B (should be back right):             back left, fwd/back? ______
+A (should be back left):              back right, fwd/back? ______
+
+
+---------------- 2. DeadWheelDirectionDebugger -------
+Push the robot by hand. Write up or down.
+
+Push forward, parallel number goes:   down (fixed in code, recheck)
+Push left, perpendicular number goes: down (fixed in code, recheck)
+
+
+---------------- 3. ForwardPushTest ------------------
+Push straight forward 4+ ft.
+Read the ticks BEFORE pressing stop.
+
+Ticks traveled:                       47650 (REDO, doesnt match a 4-bar pod)
+Inches traveled:                      66 (REDO)
+
+>>> SEND ROBOT + 1-3, wait for the new code <<<
+
+
+---------------- 4. ForwardRampLogger ----------------
+Drives forward, speeds up. STOP before it hits anything.
+http://192.168.43.1:8080/tuning/forward-ramp.html > Latest
+
+kS:                                   ______
+kV:                                   ______
+
+
+---------------- 5. LateralRampLogger ----------------
+Drives left, speeds up. STOP before it hits anything.
+http://192.168.43.1:8080/tuning/lateral-ramp.html > Latest
+
+lateralInPerTick (slope):             ______
+
+
+---------------- 6. AngularRampLogger ----------------
+Spins in place, speeds up. STOP once its fast.
+http://192.168.43.1:8080/tuning/dead-wheel-angular-ramp.html
+Latest > type in kS and kV > update > scroll down for all
+
+trackWidthTicks:                      ______
+parYTicks:                            ______
+perpXTicks:                           ______
+
+>>> SEND 4-6, wait for the new code <<<
+
+
+---------------- 7. ManualFeedforwardTuner -----------
+Drives 64 in back and forth. Clear 7 ft.
+http://192.168.43.1:8080/dash > graph vref and v0
+Change the numbers until the lines match.
+
+kS:                                   ______
+kV:                                   ______
+kA:                                   ______
+
+>>> SEND 7, wait for the new code <<<
+
+
+---------------- 8. ManualFeedbackTuner --------------
+Back and forth again. Raise one at a time, start at 1.
+Nudge the robot, it should fix itself without shaking.
+
+axialGain:                            ______
+lateralGain:                          ______
+headingGain:                          ______
+
+>>> SEND 8, wait for the new code <<<
+
+
+---------------- 9. LocalizationTest -----------------
+Drive around, then put it back on the exact start spot.
+
+x:                                    ______
+y:                                    ______
+heading:                              ______
+
+
+---------------- 10. SplineTest ----------------------
+Drives an S curve. Clear 4 ft in front, 7 ft to the left.
+Should end 60 in to the left of the start.
+
+Smooth? (yes/no):                     ______
+Where it ended up:                    ______
+
+
+---------------- 11. AUTON ---------------------------
+"Nebula Teleop Blue" - shoot from the back wall
+Balls go in? (yes/no):                ______
+
+"EXPERIMENTAL Auton Blue" - start spot, press INIT ONLY
+Aim error:                            ______
+
+>>> SEND 9-11 <<<
+
+
+Copy every digit, even long ones like 0.00198 or 1.2E-4.
+More detail on each step is in README.md (same folder).

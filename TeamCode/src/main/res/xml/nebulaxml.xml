@@ -8,7 +8,6 @@
             <goBILDA5201SeriesMotor name="br" port="3" />
             <ContinuousRotationServo name="pollenServo" port="1" />
             <LynxEmbeddedIMU name="imu" port="0" bus="0" />
-            <goBILDAPinpoint name="pinpoint" port="0" bus="1" />
         </LynxModule>
     </LynxUsbDevice>
     <LynxUsbDevice name="Expansion Hub Portal 1" serialNumber="DQ3MVRIP" parentModuleAddress="2">
@@ -16,6 +15,7 @@
             <goBILDA5202SeriesMotor name="flywheelPollen2" port="1" />
             <goBILDA5202SeriesMotor name="flywheelPollen" port="2" />
             <goBILDA5202SeriesMotor name="intake" port="3" />
+            <goBILDAPinpoint name="pinpoint" port="0" bus="1" />
         </LynxModule>
     </LynxUsbDevice>
     <EthernetDevice name="limelight" serialNumber="EthernetOverUsb:eth0:172.29.0.26" port="-1" ipAddress="172.29.0.1" />
