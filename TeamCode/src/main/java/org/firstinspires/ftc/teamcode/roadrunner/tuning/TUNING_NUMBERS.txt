@@ -11,7 +11,7 @@ Laptop has to be on the robot wifi for the links.
 Length (in):                          17.9
 Width (in):                           14.3
 Pods (swingarm or 4-bar):             4-bar
-Forward pod, in left/right of center: left, ______ in
+Forward pod, in left/right of center: right, ~6 in
 Sideways pod, in front/behind center: ______
 Shooter height off floor (in):        8.1
 Launch angle (deg up from flat):      65
@@ -33,52 +33,34 @@ forward: up, left: up (both pods REVERSED in PinpointLocalizer.java)
 >>> SEND ROBOT + 1-3, wait for the new code <<<
 
 
----------------- 4-6. Ramp loggers ------------------  DONE
-kS 0.7739056998945841, kV 0.0003498378552188785
-lateralInPerTick 0.001785260583143144
-trackWidthTicks 6070.251511909306
-parYTicks -2987.0934050748992, perpXTicks -9.854721254265176
-(all in MecanumDrive.java / PinpointLocalizer.java)
-CHECK: parYTicks says the forward pod is ~5.9 in RIGHT of center.
-  Standing BEHIND the robot, is it on your right?    ______
+---------------- 4-6. Ramp loggers (redone after wheel fix)
+kS 0.6207305909339134, kV 0.0003511787202588011   DONE (they were sent swapped)
+parYTicks -3028.0504785329213, perpXTicks -1.6110217682261958   DONE
+CHECK: parYTicks says the forward pod is ~6 in RIGHT of center.
+  Standing BEHIND the robot, is it on your right?    YES, confirmed
 
----------------- 7. ManualFeedforwardTuner -----------
-Drives 64 in back and forth. Clear 7 ft.
-http://192.168.43.1:8080/dash > graph vref and v0
-Change the numbers until the lines match.
-
-kS:                                   ______
-kV:                                   ______
-kA:                                   ______
-
->>> SEND 7, wait for the new code <<<
+lateralInPerTick 0.001600181149826477   DONE (rescaled, page had kV/kS swapped)
+trackWidthTicks 6654.252370503832   DONE (rescaled, page had kV/kS swapped)
+QUICK CHECK: on dead-wheel-angular-ramp.html put kV = 0.0003511787202588011,
+  kS = 0.6207305909339134 (kV is the TINY one), Latest, update.
+  trackWidthTicks should say about 6654:  ______
 
 
----------------- 8. ManualFeedbackTuner --------------
-Back and forth again. Raise one at a time, start at 1.
-Nudge the robot, it should fix itself without shaking.
-
-axialGain:                            ______
-lateralGain:                          ______
-headingGain:                          ______
-
->>> SEND 8, wait for the new code <<<
+---------------- 7. ManualFeedforwardTuner -----------  DONE
+kS 0.6207305909339134, kV 0.0003511787202588011 (unchanged), kA 0.000009
 
 
----------------- 9. LocalizationTest -----------------
-Drive around, then put it back on the exact start spot.
-
-x:                                    ______
-y:                                    ______
-heading:                              ______
+---------------- 8. ManualFeedbackTuner --------------  DONE (first pass)
+axialGain 1, lateralGain 1, headingGain 1
+if paths end off target in steps 9-10, come back and raise these
 
 
----------------- 10. SplineTest ----------------------
-Drives an S curve. Clear 4 ft in front, 7 ft to the left.
-Should end 60 in to the left of the start.
+---------------- 9. LocalizationTest -----------------  DONE
+back at start: x -1.738, y 0.1825, heading -0.86 deg (good)
 
-Smooth? (yes/no):                     ______
-Where it ended up:                    ______
+
+---------------- 10. SplineTest ----------------------  DONE
+smooth, ended to the robot's LEFT (correct)
 
 
 ---------------- 11. AUTON ---------------------------

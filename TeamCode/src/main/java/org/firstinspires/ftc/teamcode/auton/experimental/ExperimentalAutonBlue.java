@@ -8,7 +8,7 @@ import com.acmerobotics.roadrunner.InstantAction;
 import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.SequentialAction;
-import com.acmerobotics.roadrunner.Vector2d;
+import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -19,7 +19,7 @@ import org.firstinspires.ftc.teamcode.subsystems.LimelightSubSystem;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 
 // EXPERIMENTAL, not tested on a robot yet, dont use at competition
-// BLUE auton: start on the back wall facing our cell -> aim w limelight -> shoot 3 -> park in loading zone
+// BLUE auton: start on the back wall facing our cell -> aim w limelight -> shoot all 4 -> park in loading zone
 // the up cell starts w 3 nectar, so 3 pollen going in should tip it (20) + leave (3) + park (5)
 //
 // field coords (inches): origin = field center, +x = toward blue alliance wall,
@@ -29,11 +29,11 @@ import org.firstinspires.ftc.teamcode.subsystems.Outtake;
 public class ExperimentalAutonBlue extends LinearOpMode {
     // back wall, lined up w the blue hive, shooter (front) facing the cell. assumes an 18in robot
     static final Pose2d START = new Pose2d(12.75, 61.5, Math.toRadians(-90));
-    // gets us past the hive frame before driving down the field
-    static final Vector2d AROUND_HIVE = new Vector2d(46, 45);
-    static final Vector2d NEXT_TO_PARK = new Vector2d(46, -36);
-    // loading zone is x 60 to 71, y -47 to -24. only 11in deep so we sit partly in it, which counts
-    static final Vector2d PARK = new Vector2d(59, -36);
+    // park: straight forward, then straight to the robot's RIGHT, then stop (team call 2026-12-17).
+    // both are relative to where the robot is after shooting, not field points.
+    // on an official field the robot's right from this start is red's half, check before an event (G402)
+    static final double SCOOT_FORWARD = 17;      // inches forward first, clears the hive
+    static final double SLIDE_RIGHT = 42;       // inches right after that
 
     static final double TAG_TIMEOUT = 1.0;      // how long to look for the tags before shooting anyway
     static final double AIM_DEADBAND = 1.5;     // degrees, close enough
@@ -41,11 +41,14 @@ public class ExperimentalAutonBlue extends LinearOpMode {
     static final double SHOOTER_OFFSET_LEFT = 5.5; // in, flywheel is this far LEFT of the robot center (from CAD). 0 = aim the robot center
     static final double SPINUP_TIMEOUT = 3.0;   // shoot anyway if the flywheel isnt ready by then
     static final double FEED_SECONDS = 0.4;     // servo time to feed ONE ball, tune this
+    static final double LAST_FEED_SECONDS = 0.8; // longer for the last ball, it didnt make it out w the normal time
+    static final double LAST_BALL_CLEAR = 0.5;  // keep the flywheel on this long after the last feed so it actually launches
     static final double SHOT_GAP = 0.5;         // lets the flywheel slow down from a shot before we check its ready again
 
     private final Outtake outTake = new Outtake();
     private final LimelightSubSystem limelight = new LimelightSubSystem();
     private boolean flywheelOn = true;
+    private double lastDist = Integer.MIN_VALUE; // last good limelight distance, MIN_VALUE = never saw a tag
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -71,8 +74,11 @@ public class ExperimentalAutonBlue extends LinearOpMode {
                 return false;
             }
             // same as teleop: limelight distance picks the flywheel speed (Leo's regression past 40 in).
-            // no tag = MIN_VALUE, which is under 40 so it falls back to TARGET_VELOCITY
-            outTake.turn_motor(volt, limelight.get3Ddistance());
+            // keeps the last good distance so a dropped tag mid-shot doesnt switch the speed.
+            // never saw a tag = MIN_VALUE, which is under 40 so it falls back to TARGET_VELOCITY
+            double d = limelight.get3Ddistance();
+            if (d != Integer.MIN_VALUE) lastDist = d;
+            outTake.turn_motor(volt, lastDist);
             return true;
         };
 
@@ -80,9 +86,11 @@ public class ExperimentalAutonBlue extends LinearOpMode {
                 flywheel,
                 new SequentialAction(
                         aim(drive),
-                        shootOne(),
-                        shootOne(),
-                        shootOne(),
+                        shootOne(FEED_SECONDS),
+                        shootOne(FEED_SECONDS),
+                        shootOne(FEED_SECONDS),
+                        shootOne(LAST_FEED_SECONDS), // 4th preload, was left in the robot
+                        new SleepAction(LAST_BALL_CLEAR),
                         new InstantAction(() -> flywheelOn = false)
                 )
         ));
@@ -91,10 +99,11 @@ public class ExperimentalAutonBlue extends LinearOpMode {
 
         // built here since aiming changed our heading
         drive.updatePoseEstimate();
-        Actions.runBlocking(drive.actionBuilder(drive.localizer.getPose())
-                .strafeToLinearHeading(AROUND_HIVE, Math.toRadians(-90))
-                .strafeTo(NEXT_TO_PARK)
-                .strafeTo(PARK)
+        Pose2d shotPose = drive.localizer.getPose();
+        Actions.runBlocking(drive.actionBuilder(shotPose)
+                .strafeTo(shotPose.position.plus(shotPose.heading.vec().times(SCOOT_FORWARD)))
+                .strafeTo(shotPose.position.plus(shotPose.heading.vec().times(SCOOT_FORWARD))
+                        .plus(shotPose.heading.plus(-Math.PI / 2).vec().times(SLIDE_RIGHT)))
                 .build());
     }
 
@@ -138,7 +147,7 @@ public class ExperimentalAutonBlue extends LinearOpMode {
     }
 
     // waits for the flywheel, then feeds one ball
-    Action shootOne() {
+    Action shootOne(double feedSeconds) {
         return new Action() {
             final ElapsedTime timer = new ElapsedTime();
             boolean started = false;
@@ -159,7 +168,7 @@ public class ExperimentalAutonBlue extends LinearOpMode {
                     }
                     return true;
                 }
-                if (timer.seconds() < FEED_SECONDS) return true;
+                if (timer.seconds() < feedSeconds) return true;
                 outTake.offServo();
                 return false;
             }

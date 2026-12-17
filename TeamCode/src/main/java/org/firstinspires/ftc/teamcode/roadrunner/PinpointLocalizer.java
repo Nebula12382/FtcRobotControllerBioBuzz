@@ -17,8 +17,8 @@ import java.util.Objects;
 public final class PinpointLocalizer implements Localizer {
     public static class Params {
         //pod positions in ticks, get these from AngularRampLogger
-        public double parYTicks = -2987.0934050748992; // y position of the parallel (forward) pod, negative = right of center
-        public double perpXTicks = -9.854721254265176; // x position of the perpendicular (sideways) pod, ~0 = centered
+        public double parYTicks = -3028.0504785329213; // y position of the parallel (forward) pod, negative = right of center
+        public double perpXTicks = -1.6110217682261958; // x position of the perpendicular (sideways) pod, ~0 = centered
     }
 
     public static Params PARAMS = new Params();

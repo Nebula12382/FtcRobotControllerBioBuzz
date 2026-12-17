@@ -60,6 +60,9 @@ public class Outtake {
     // the last power we sent to the motors (for telemetry)
     private double power = 0;
 
+    // the speed turn_motor last aimed for (regression or TARGET_VELOCITY), NaN until it runs
+    private double lastTarget = Double.NaN;
+
     // multiplies the target speed, 1.0 = normal, 0.6 = 60% (outreach uses this)
     public double speedScale = 1.0;
 
@@ -99,6 +102,7 @@ public class Outtake {
         else {
             currentTarget = regression(x);
         }
+        lastTarget = currentTarget;
         double currentVelocity = flywheelPollen.getVelocity();
         double error = currentTarget - currentVelocity;
 
@@ -134,6 +138,7 @@ public class Outtake {
     // turn the flywheel off and clear the PID memory
     public void stop() {
         power = 0;
+        lastTarget = Double.NaN;
         integralSum = 0;
         lastError = 0;
         pidTimer.reset();
@@ -144,7 +149,8 @@ public class Outtake {
 
     // true when the flywheel is close enough to target speed to shoot
     public boolean isReady() {
-        return Math.abs(target() - flywheelPollen.getVelocity()) < READY_TOLERANCE;
+        // checks the speed we're actually aiming for, so it works w the regression too
+        return Math.abs(lastTarget - flywheelPollen.getVelocity()) < READY_TOLERANCE;
     }
 
     //one-word answer for the driver: can we shoot from this distance right now?

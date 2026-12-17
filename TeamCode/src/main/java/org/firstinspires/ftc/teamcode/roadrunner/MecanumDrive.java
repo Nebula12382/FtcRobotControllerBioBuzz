@@ -60,13 +60,13 @@ public final class MecanumDrive {
         //drive model parameters
         //ForwardPushTest: 48 in / 24209 ticks. goBILDA 4-bar pods, within 0.2% of their spec
         public double inPerTick = 48.0 / 24209;
-        public double lateralInPerTick = 0.001785260583143144; //from LateralRampLogger
-        public double trackWidthTicks = 6070.251511909306; //from AngularRampLogger
+        public double lateralInPerTick = 0.001600181149826477; //from LateralRampLogger (page had kV/kS swapped, rescaled by kV ratio)
+        public double trackWidthTicks = 6654.252370503832; //from AngularRampLogger (page had kV/kS swapped, rescaled by kV ratio)
 
         //feedforward parameters (in tick units), from ForwardRampLogger + ManualFeedforwardTuner
-        public double kS = 0.7739056998945841;
-        public double kV = 0.0003498378552188785;
-        public double kA = 0;
+        public double kS = 0.6207305909339134;
+        public double kV = 0.0003511787202588011;
+        public double kA = 0.000009;
 
         //path profile parameters (in inches)
         public double maxWheelVel = 50;
@@ -78,9 +78,9 @@ public final class MecanumDrive {
         public double maxAngAccel = Math.PI;
 
         //path controller gains, from ManualFeedbackTuner
-        public double axialGain = 0.0;
-        public double lateralGain = 0.0;
-        public double headingGain = 0.0; // shared with turn
+        public double axialGain = 1.0;
+        public double lateralGain = 1.0;
+        public double headingGain = 1.0; // shared with turn
 
         public double axialVelGain = 0.0;
         public double lateralVelGain = 0.0;
