@@ -18,62 +18,29 @@ Launch angle (deg up from flat):      65
 Shoots out the front or back:         front (intake side)
 
 
----------------- 1. MecanumMotorDirectionDebugger ----
-WHEELS OFF THE GROUND. Hold each button.
-Write which wheel spun + forward or backward.
-
-X (should be front left):             front right, fwd/back? ______
-Y (should be front right):            front left, fwd/back? ______
-B (should be back right):             back left, fwd/back? ______
-A (should be back left):              back right, fwd/back? ______
-^ every wheel was swapped left/right. FIXED in MecanumDrive.java (motor names).
-  RERUN this test: each button should now spin the right wheel. Write fwd/back for each,
-  then flip setDirection in MecanumDrive.java for any wheel that spins backward.
+---------------- 1. MecanumMotorDirectionDebugger ----  DONE
+X front left fwd, Y front right fwd, B back right fwd, A back left fwd
+(motor names swapped in MecanumDrive.java, all 4 REVERSE is right)
 
 
----------------- 2. DeadWheelDirectionDebugger -------
-Push the robot by hand. Write up or down.
-
-Push forward, parallel number goes:   down (fixed in code, recheck)
-Push left, perpendicular number goes: down (fixed in code, recheck)
+---------------- 2. DeadWheelDirectionDebugger -------  DONE
+forward: up, left: up (both pods REVERSED in PinpointLocalizer.java)
 
 
----------------- 3. ForwardPushTest ------------------
-Push straight forward 4+ ft.
-Read the ticks BEFORE pressing stop.
-
-Ticks traveled:                       47650 (REDO, doesnt match a 4-bar pod)
-Inches traveled:                      66 (REDO)
+---------------- 3. ForwardPushTest ------------------  DONE
+24209 ticks / 48 in -> inPerTick = 0.0019827 (in MecanumDrive.java)
 
 >>> SEND ROBOT + 1-3, wait for the new code <<<
 
 
----------------- 4. ForwardRampLogger ----------------
-Drives forward, speeds up. STOP before it hits anything.
-http://192.168.43.1:8080/tuning/forward-ramp.html > Latest
-
-kS:                                   ______
-kV:                                   ______
-
-
----------------- 5. LateralRampLogger ----------------
-Drives left, speeds up. STOP before it hits anything.
-http://192.168.43.1:8080/tuning/lateral-ramp.html > Latest
-
-lateralInPerTick (slope):             ______
-
-
----------------- 6. AngularRampLogger ----------------
-Spins in place, speeds up. STOP once its fast.
-http://192.168.43.1:8080/tuning/dead-wheel-angular-ramp.html
-Latest > type in kS and kV > update > scroll down for all
-
-trackWidthTicks:                      ______
-parYTicks:                            ______
-perpXTicks:                           ______
-
->>> SEND 4-6, wait for the new code <<<
-
+---------------- 4-6. Ramp loggers ------------------  DONE
+kS 0.7739056998945841, kV 0.0003498378552188785
+lateralInPerTick 0.001785260583143144
+trackWidthTicks 6070.251511909306
+parYTicks -2987.0934050748992, perpXTicks -9.854721254265176
+(all in MecanumDrive.java / PinpointLocalizer.java)
+CHECK: parYTicks says the forward pod is ~5.9 in RIGHT of center.
+  Standing BEHIND the robot, is it on your right?    ______
 
 ---------------- 7. ManualFeedforwardTuner -----------
 Drives 64 in back and forth. Clear 7 ft.

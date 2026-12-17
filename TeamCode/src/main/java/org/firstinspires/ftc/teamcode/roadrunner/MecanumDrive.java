@@ -58,14 +58,14 @@ public final class MecanumDrive {
                 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
 
         //drive model parameters
-        //starting value is for the goBILDA swingarm pod (32mm wheel, 2000 ticks per rev), check it w ForwardPushTest
-        public double inPerTick = (32 * Math.PI / 2000) / 25.4;
-        public double lateralInPerTick = inPerTick; //from LateralRampLogger
-        public double trackWidthTicks = 0; //from AngularRampLogger
+        //ForwardPushTest: 48 in / 24209 ticks. goBILDA 4-bar pods, within 0.2% of their spec
+        public double inPerTick = 48.0 / 24209;
+        public double lateralInPerTick = 0.001785260583143144; //from LateralRampLogger
+        public double trackWidthTicks = 6070.251511909306; //from AngularRampLogger
 
         //feedforward parameters (in tick units), from ForwardRampLogger + ManualFeedforwardTuner
-        public double kS = 0;
-        public double kV = 0;
+        public double kS = 0.7739056998945841;
+        public double kV = 0.0003498378552188785;
         public double kA = 0;
 
         //path profile parameters (in inches)

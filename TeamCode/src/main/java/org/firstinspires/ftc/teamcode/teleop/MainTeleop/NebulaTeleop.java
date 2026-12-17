@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.subsystems.DriveTrain;
+import org.firstinspires.ftc.teamcode.subsystems.Flap;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.LimelightSubSystem;
 import org.firstinspires.ftc.teamcode.subsystems.Outtake;
@@ -38,6 +39,7 @@ public abstract class NebulaTeleop extends LinearOpMode {
     private final DriveTrain driveTrain = new DriveTrain();
     private final Outtake outTake = new Outtake();
     private final Intake intake = new Intake();
+    private final Flap flap = new Flap();
     private final ElapsedTime timer = new ElapsedTime();
     private final ElapsedTime voltTimer = new ElapsedTime();
 
@@ -57,6 +59,7 @@ public abstract class NebulaTeleop extends LinearOpMode {
         outTake.HardwareMapSubsystem(hardwareMap);
         intake.HardwareMapSubsystem(hardwareMap);
         limelight.HardwareMapSubsystem(hardwareMap);
+        flap.HardwareMapSubsystem(hardwareMap);
 
         limelight.startLimelight();
         limelight.switchPipeline(allianceColor);
@@ -100,13 +103,9 @@ public abstract class NebulaTeleop extends LinearOpMode {
             if (gamepad1.dpadDownWasPressed()) {
                 Outtake.TARGET_VELOCITY = Math.max(0, Outtake.TARGET_VELOCITY - Outtake.DPAD_STEP);
             }
-            if (gamepad1.dpadRightWasPressed()){
-                Outtake.TARGET_VELOCITY = Math.min(Outtake.TARGET_VELOCITY + 10, Outtake.MAX_VELOCITY);
-            }
-            if (gamepad1.dpadLeftWasPressed()){
-                Outtake.TARGET_VELOCITY = Math.max(0, Outtake.TARGET_VELOCITY - 10);
-
-            }
+            // d-pad left/right moves the flap down/up (used to be the +-10 flywheel tweak)
+            if (gamepad1.dpadLeftWasPressed()) flap.down();
+            if (gamepad1.dpadRightWasPressed()) flap.up();
 
 
 
@@ -179,6 +178,8 @@ public abstract class NebulaTeleop extends LinearOpMode {
                 telemetry.addData("Distance to goal (in)", Double.isNaN(distIn) ? "NO TAG" : String.format("%.1f", distIn));
                 telemetry.addData("Needed flywheel (ticks/s)", Double.isNaN(needed) ? "--" : String.format("%.0f", needed));
             }
+
+            flap.update_telemetry(telemetry);
 
             outTake.update_telemetry(telemetry);
             driveTrain.Telemetry(telemetry);

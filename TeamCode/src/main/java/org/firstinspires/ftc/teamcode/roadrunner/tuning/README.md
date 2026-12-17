@@ -79,7 +79,14 @@ The robot drives forward and keeps getting faster. **Stop it before it hits anyt
 ## 5. LateralRampLogger
 Same thing but it goes **left**, so leave room on that side.
 
-Open http://192.168.43.1:8080/tuning/lateral-ramp.html and click **Latest**. The slope is `lateralInPerTick`. A flat part at the start of the graph is normal.
+**Needs step 4 done first.** The graph stays empty until it has `kS` and `kV`.
+
+1. Open http://192.168.43.1:8080/tuning/lateral-ramp.html
+2. Type in `in per tick` (0.0019827), plus `kV` and `kS` from step 4
+3. Click **Latest**, then **update**
+4. Remove bad points like in step 4. The slope is `lateralInPerTick`
+
+A flat part at the start of the graph is normal. A warning about negative velocity means it went right instead of left, so check steps 1 and 2.
 
 If it doesn't go left, go back to step 1.
 
