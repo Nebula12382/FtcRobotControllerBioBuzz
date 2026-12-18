@@ -46,6 +46,9 @@ public abstract class NebulaTeleop extends LinearOpMode {
     private final LimelightSubSystem limelight = new LimelightSubSystem();
     private IMU imu;
 
+    // -1 = flip the aim error into stick direction, see auto-aim below
+    private static final double ALIGN_TURN_SIGN = -1;
+
     private boolean outtakeOn = false;
     private boolean lastA = false;
     private boolean running = false;
@@ -150,7 +153,9 @@ public abstract class NebulaTeleop extends LinearOpMode {
                 outTake.offServo();
             }
 
-            double aimError = limelight.getAngleToClusterDeg();
+            // same aim as the auton: lines up the SHOOTER (not the robot center), + = target is to the left
+            double aimError = limelight.getShooterAimErrorDeg();
+            telemetry.addData("Aim error (deg)", aimError == Integer.MIN_VALUE ? "NO TAG" : String.format("%.1f", aimError));
 
             // Auto-aim when holding Left Bumper (still allows field-centric driving!)
             if (gamepad1.left_bumper && aimError != Integer.MIN_VALUE) {
@@ -161,7 +166,9 @@ public abstract class NebulaTeleop extends LinearOpMode {
                 if (Math.abs(aimError) <= deadband) {
                     rotation = 0.0;
                 } else {
-                    double turnPower = (aimError * kP) + Math.copySign(minTurn, aimError);
+                    // right stick + = turn RIGHT but aimError + = turn LEFT, so flip it.
+                    // if holding LB spins it AWAY from the tags, change ALIGN_TURN_SIGN to +1
+                    double turnPower = ALIGN_TURN_SIGN * ((aimError * kP) + Math.copySign(minTurn, aimError));
                     // Clamp turn power so it never spins too fast
                     rotation = Math.max(-0.6, Math.min(0.6, turnPower));
                 }

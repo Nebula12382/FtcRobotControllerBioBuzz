@@ -58,9 +58,13 @@ public class DriveTrain{
         //scales all powers down together so none go past 1, which the SDK would clip and throw off the turning
         double max = Math.max(Math.abs(drive) + Math.abs(strafe) + Math.abs(rotation), 1);
 
+        // heads up: the config names dont match where the motors really are (see roadrunner MecanumDrive):
+        // "fl" = right front, "fr" = left front, "bl" = right back, "br" = left back.
+        // rotation used to spin the fronts against the backs (slow turning), fixed on frontRight + backLeft.
+        // + rotation = turn right
         frontLeft.setPower((drive + strafe + rotation) / max * speed);
-        frontRight.setPower((drive - strafe + rotation) / max * speed);
-        backLeft.setPower((drive - strafe - rotation) / max * speed);
+        frontRight.setPower((drive - strafe - rotation) / max * speed);
+        backLeft.setPower((drive - strafe + rotation) / max * speed);
         backRight.setPower((drive + strafe - rotation) / max * speed);
 
     }
@@ -79,10 +83,11 @@ public class DriveTrain{
     //displays the telemetry data for teleop when testing
     public void Telemetry(Telemetry telemetry){
 
-        telemetry.addData("Front Left Power", frontLeft.getPower());
-        telemetry.addData("Front Right Power", frontRight.getPower());
-        telemetry.addData("Back Left Power", backLeft.getPower());
-        telemetry.addData("Back Right Power", backRight.getPower());
+        // labeled by the config name, real spot in ()
+        telemetry.addData("fl (really right front) power", frontLeft.getPower());
+        telemetry.addData("fr (really left front) power", frontRight.getPower());
+        telemetry.addData("bl (really right back) power", backLeft.getPower());
+        telemetry.addData("br (really left back) power", backRight.getPower());
 
     }
 }

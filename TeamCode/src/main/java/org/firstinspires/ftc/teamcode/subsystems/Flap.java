@@ -15,11 +15,12 @@ public class Flap {
 
     // encoder ticks for each spot, tune UP_POS on FTC Dashboard (flip sign if it goes the wrong way)
     public static int DOWN_POS = 0;
-    public static int UP_POS = 300;
+    public static int UP_POS = 150; // was 300, cut to half height
     public static double POWER = 0.5;
 
     public void HardwareMapSubsystem(HardwareMap hardwareMap){
         flap = hardwareMap.get(DcMotorEx.class, "flap");
+        flap.setDirection(DcMotor.Direction.REVERSE); // went down instead of up, flipped it
         flap.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         flap.setTargetPosition(DOWN_POS);
         flap.setMode(DcMotor.RunMode.RUN_TO_POSITION);

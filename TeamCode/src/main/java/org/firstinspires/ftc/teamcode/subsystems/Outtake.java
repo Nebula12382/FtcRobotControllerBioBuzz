@@ -88,7 +88,9 @@ public class Outtake {
         flywheelPollen.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         flywheelPollen2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
-        pidTimer.reset();
+        // integralSum is static so it survives between opmodes. a teleop that ended w the flywheel on
+        // left it wound up, and the next opmode overshot after its first shot. start clean every time
+        stop();
     }
 
     // call this every loop to keep the flywheel at the target speed

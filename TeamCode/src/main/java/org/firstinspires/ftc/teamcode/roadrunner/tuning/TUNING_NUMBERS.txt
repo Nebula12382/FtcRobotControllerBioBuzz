@@ -67,7 +67,7 @@ smooth, ended to the robot's LEFT (correct)
 "Nebula Teleop Blue" - shoot from the back wall
 Balls go in? (yes/no):                ______
 
-"EXPERIMENTAL Auton Blue" - start spot, press INIT ONLY
+"EXPERIMENTAL Blue Shoot + Park" (or Red) - start spot, press INIT ONLY
 Aim error:                            ______
 
 >>> SEND 9-11 <<<
