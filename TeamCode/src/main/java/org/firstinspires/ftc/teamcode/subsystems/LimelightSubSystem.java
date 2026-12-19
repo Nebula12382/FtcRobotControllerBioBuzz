@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -7,12 +8,14 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
+@Config // lets SHOOTER_LEFT_OF_CENTER_IN be tuned live on FTC Dashboard
 public class LimelightSubSystem {
     private Limelight3A limelight;
     private static final long MAX_STALENESS_MS = 250; // older than this = dont trust it
     private static final long RESEND_SWITCH_MS = 500;  // how often to re-send the pipeline switch if it didnt take
-    // flywheel is this far LEFT of the robot center (from CAD), the aim corrects for it
-    public static final double SHOOTER_LEFT_OF_CENTER_IN = 5.5;
+    // how far LEFT of the camera the flywheel is, the aim turns right a bit to make up for it.
+    // was 5.5 (CAD), aimed too far right in auton + teleop. lower = aims more left, 0 = no correction
+    public static double SHOOTER_LEFT_OF_CENTER_IN = 3.0;
 
     private int wantedPipeline = -1; // -1 = never picked one
     private long lastSwitchMs = 0;
@@ -48,13 +51,18 @@ public class LimelightSubSystem {
     //last frame forever if the limelight stops sending, so old frames count as no tag
     private LLResult freshResult() {
         LLResult result = limelight.getLatestResult();
-        if (result == null || !result.isValid() || result.getStaleness() > MAX_STALENESS_MS) {
+        if (result == null) {
             return null;
         }
         // pipelineSwitch is one web request w no retry. if it gets lost the limelight stays on
-        // pipeline 0 (red's), so blue would aim at red's tags. keep re-sending til it takes
+        // pipeline 0 (red's), so blue would aim at red's tags. keep re-sending til it takes.
+        // checked BEFORE isValid: stuck on red's pipeline looking at blue tags = every frame invalid,
+        // and the old order never re-sent the switch, so blue could stay stuck forever
         if (wantedPipeline >= 0 && result.getPipelineIndex() != wantedPipeline) {
             if (System.currentTimeMillis() - lastSwitchMs > RESEND_SWITCH_MS) sendSwitch();
+            return null;
+        }
+        if (!result.isValid() || result.getStaleness() > MAX_STALENESS_MS) {
             return null;
         }
         return result;
@@ -63,7 +71,9 @@ public class LimelightSubSystem {
     //robot pose from the tags, null when nothing is seen
     private Pose3D botpose() {
         LLResult result = freshResult();
-        if (result == null) {
+        // tags seen but none of them in this pipeline's tag map = the limelight sends an all-zero pose.
+        // that used to read as "right at the cluster" (distance 0, junk aim), so count it as no tag
+        if (result == null || result.getBotposeTagCount() == 0) {
             return null;
         }
         return result.getBotpose();
@@ -95,12 +105,7 @@ public class LimelightSubSystem {
     }
 
     public double getAngleToClusterDeg() {
-        LLResult result = freshResult();
-        if (result == null) {
-            return Integer.MIN_VALUE;
-        }
-
-        Pose3D botpose = result.getBotpose();
+        Pose3D botpose = botpose();
         if (botpose == null) {
             return Integer.MIN_VALUE;
         }
@@ -140,6 +145,12 @@ public class LimelightSubSystem {
         return errorDeg;
     }
 
+    //how many tags the latest good frame used for the robot position (0 = no tag / not in the tag map)
+    public int tagsUsedForPosition() {
+        LLResult result = freshResult();
+        return result == null ? 0 : result.getBotposeTagCount();
+    }
+
     //for debugging: which pipeline the limelight is ACTUALLY running + which tag ids it sees
     public String debugInfo() {
         LLResult result = limelight.getLatestResult();
@@ -150,7 +161,9 @@ public class LimelightSubSystem {
         }
         String wrong = (wantedPipeline >= 0 && result.getPipelineIndex() != wantedPipeline) ? " WRONG, want " + wantedPipeline : "";
         return "pipeline " + result.getPipelineIndex() + wrong + ", tags: " + (ids.length() == 0 ? "none" : ids.toString().trim())
-                + (result.isValid() ? "" : " (not valid)") + ", " + result.getStaleness() + "ms old";
+                + (result.isValid() ? "" : " (not valid)")
+                + ", used for position: " + result.getBotposeTagCount() // 0 w tags seen = those ids arent in this pipeline's tag map
+                + ", " + result.getStaleness() + "ms old";
     }
 
     public void turnoffLimeLight(){

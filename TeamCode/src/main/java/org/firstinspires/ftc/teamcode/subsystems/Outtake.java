@@ -65,6 +65,8 @@ public class Outtake {
 
     // multiplies the target speed, 1.0 = normal, 0.6 = 60% (outreach uses this)
     public double speedScale = 1.0;
+    // multiplies the regression speed (past 40 in), 1.0 = Leo's formula exactly. auton trims it down, teleop doesnt
+    public double regressionTrim = 1.0;
 
     // the actual speed we're aiming for right now
     public double regression(double x){
@@ -102,7 +104,7 @@ public class Outtake {
             currentTarget = target();
         }
         else {
-            currentTarget = regression(x);
+            currentTarget = regression(x) * regressionTrim;
         }
         lastTarget = currentTarget;
         double currentVelocity = flywheelPollen.getVelocity();
@@ -147,6 +149,11 @@ public class Outtake {
 
         flywheelPollen.setPower(0);
         flywheelPollen2.setPower(0);
+    }
+
+    // flywheel speed right now (ticks/s), the auton logs it per shot
+    public double getVelocity() {
+        return flywheelPollen.getVelocity();
     }
 
     // true when the flywheel is close enough to target speed to shoot

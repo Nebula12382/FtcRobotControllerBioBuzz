@@ -125,6 +125,8 @@ public abstract class NebulaTeleop extends LinearOpMode {
                 intake.stop();
             }
 
+            // pipeline, tag ids seen, and how many were used for position (0 = tag map problem)
+            telemetry.addData("Limelight", limelight.debugInfo());
             double distToCenter = limelight.get3Ddistance();
             if (distToCenter == Integer.MIN_VALUE ){
                 telemetry.addData("Vision", "No Tag Seen");
@@ -159,8 +161,10 @@ public abstract class NebulaTeleop extends LinearOpMode {
 
             // Auto-aim when holding Left Bumper (still allows field-centric driving!)
             if (gamepad1.left_bumper && aimError != Integer.MIN_VALUE) {
-                double kP = 0.025;       // Turn speed proportional to angle error (tune this!)
-                double minTurn = 0.08;   // Minimum power to overcome wheel friction (tune this!)
+                // lowered from 0.025 / 0.08 / 0.6: those were tuned when turning was broken (wheels fought, slow).
+                // turning is full speed now so the old numbers overshot way to the right
+                double kP = 0.012;       // Turn speed proportional to angle error (tune this!)
+                double minTurn = 0.05;   // Minimum power to overcome wheel friction (tune this!)
                 double deadband = 1.5;   // Stop turning once within +-1.5 degrees
 
                 if (Math.abs(aimError) <= deadband) {
@@ -170,7 +174,7 @@ public abstract class NebulaTeleop extends LinearOpMode {
                     // if holding LB spins it AWAY from the tags, change ALIGN_TURN_SIGN to +1
                     double turnPower = ALIGN_TURN_SIGN * ((aimError * kP) + Math.copySign(minTurn, aimError));
                     // Clamp turn power so it never spins too fast
-                    rotation = Math.max(-0.6, Math.min(0.6, turnPower));
+                    rotation = Math.max(-0.35, Math.min(0.35, turnPower));
                 }
             }
 
